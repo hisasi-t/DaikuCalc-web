@@ -55,8 +55,8 @@ html,body {
 
 /* ── 三角形エリア（flex:1 で余白を全部使う） ── */
 .tri-box {
-  flex:1;
-  min-height:0;
+  flex:1 1 0;
+  min-height:7rem;   /* 2026-12-23 縦の短い画面でも絵が消えないよう、先に高さを取る */
   background:var(--s1);
   border-radius:var(--rlg);
   overflow:hidden;
@@ -98,8 +98,10 @@ html,body {
 .rst:active { background:var(--acc-s); }
 
 /* ── キーパッド ── */
-.kpad { display:grid; grid-template-columns:repeat(3,1fr); gap:0.5rem; flex-shrink:0; }
-.kb { height:min(7rem, 8.6dvh); background:var(--s1); border:none; border-radius:var(--r); color:var(--lbl); font-family:var(--mono); font-size:2rem; cursor:pointer; transition:background .1s,transform .08s; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+.kpad { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(4,minmax(2.75rem,1fr)); gap:0.5rem;
+  /* 2026-12-23 ふだんは今までの高さ。縦が足りないときだけボタンが低くなる（最低2.75rem） */
+  height:calc(4 * min(7rem, 8.6dvh) + 1.5rem); flex:0 1 auto; min-height:0; }
+.kb { height:100%; background:var(--s1); border:none; border-radius:var(--r); color:var(--lbl); font-family:var(--mono); font-size:2rem; cursor:pointer; transition:background .1s,transform .08s; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,.1); }
 .kb:active { background:var(--s3); transform:scale(0.95); }
 .kb.del { color:var(--acc); font-size:1.25rem; }
 .kb.del:active { background:var(--acc-s); }
