@@ -80,11 +80,17 @@ html,body {
 .cell.on { border-color:var(--acc); background:#FFF8F5; }
 .cell.ro { cursor:default; border-color:var(--s3); background:var(--s1); }
 
-.ck { font-size:1.25rem; color:var(--lbl3); font-weight:700; margin-bottom:0.25rem; }
+.ck { font-size:1.125rem; color:var(--lbl3); font-weight:700; margin-bottom:0.25rem; white-space:nowrap; overflow:hidden; } /* 2026-12-23 「斜辺（垂木長さ）」が2行に折れないよう少し小さく */
 .cell.on .ck { color:var(--acc); }
 
 .cv { font-family:var(--mono); font-size:2.375rem; line-height:1.1; font-weight:700; color:var(--lbl); min-height:2.625rem; }
 .cv.empty { color:var(--lbl3); font-size:1.75rem; }
+
+/* 角度のマス：縦を取らないよう、名前と値を1行に並べる（2026-12-23） */
+.cell.ang { display:flex; align-items:baseline; justify-content:space-between; gap:0.25rem; padding:0.375rem 0.875rem; }
+.cell.ang .ck { margin-bottom:0; font-size:1.125rem; white-space:nowrap; }
+.cell.ang .cv { font-size:1.875rem; min-height:0; white-space:nowrap; }
+.cell.ang .cv.empty { font-size:1.5rem; }
 
 /* ── リセット ── */
 .rst-row { text-align:center; flex-shrink:0; }
@@ -119,15 +125,15 @@ html,body {
       <line id="lh" class="tl"    x1="24"  y1="234" x2="296" y2="26"/> <!-- 斜辺 -->
       <polyline class="rsq" points="280,234 280,218 296,218"/>
       <text id="tS" class="svl" x="28"  y="22">勾配 —</text>
-      <text id="tA" class="svl" x="290" y="18"  text-anchor="end">角A —°</text>
-      <text id="tB" class="svl" x="28"  y="252">角B —°</text>
+      <text id="tA" class="svl" x="28"  y="252">角A —°</text><!-- 左下の隅（勾配の角） -->
+      <text id="tB" class="svl" x="290" y="18"  text-anchor="end">角B —°</text><!-- 上の隅 -->
       <text id="tH" class="svl" x="152" y="118" text-anchor="middle" transform="rotate(-35 152 118)">斜辺 —</text>
       <text id="ta" class="svl on" x="160" y="252" text-anchor="middle">水平 a</text>
       <text id="tv" class="svl"   x="310" y="130" text-anchor="middle" transform="rotate(-90 310 130)">垂直 b</text>
     </svg>
   </div>
 
-  <!-- 4セルグリッド（入力2 + 結果2） -->
+  <!-- 6セルグリッド（入力2 + 結果2 + 角度2） -->
   <div class="grid">
     <div class="cell on" id="ca" onclick="setF(0)">
       <div class="ck" id="ca-k">水平 a</div>
@@ -144,6 +150,15 @@ html,body {
     <div class="cell ro">
       <div class="ck" id="rk1">勾配</div>
       <div class="cv empty" id="rv1">—</div>
+    </div>
+    <!-- 直角以外の2つの角（2026-12-23） -->
+    <div class="cell ro ang">
+      <div class="ck">角A</div>
+      <div class="cv empty" id="rv2">—</div>
+    </div>
+    <div class="cell ro ang">
+      <div class="ck">角B</div>
+      <div class="cv empty" id="rv3">—</div>
     </div>
   </div>
 
@@ -264,6 +279,8 @@ function render() {
     sc('rv1', r.slopeR!==null?r.slopeR.toFixed(2)+'寸':'');
     hl(ai===0, ai===1, false);
     st('tS', r.slopeR!==null?'勾配 '+r.slopeR.toFixed(2)+'寸':'勾配 —', r.slopeR!==null);
+    sc('rv2', r.angA!==null?r.angA.toFixed(1)+'°':'');
+    sc('rv3', r.angB!==null?r.angB.toFixed(1)+'°':'');
     st('tA', r.angA!==null?'角A '+r.angA.toFixed(1)+'°':'角A —°', false);
     st('tB', r.angB!==null?'角B '+r.angB.toFixed(1)+'°':'角B —°', false);
     st('tH', r.hypo!==null?'斜辺 '+String(Math.round(r.hypo)):'斜辺 —', r.hypo!==null);
@@ -282,6 +299,8 @@ function render() {
     hl(ai===1, false, ai===0);
     const svgSl = S.slope2||S.slope;
     st('tS', svgSl?'勾配 '+svgSl+'寸':'勾配 —', !!svgSl);
+    sc('rv2', r.angA2!==null?r.angA2.toFixed(1)+'°':'');
+    sc('rv3', r.angB2!==null?r.angB2.toFixed(1)+'°':'');
     st('tA', r.angA2!==null?'角A '+r.angA2.toFixed(1)+'°':'角A —°', false);
     st('tB', r.angB2!==null?'角B '+r.angB2.toFixed(1)+'°':'角B —°', false);
     st('tH', r.rafter!==null?'斜辺 '+String(Math.round(r.rafter)):'斜辺 —', r.rafter!==null);
@@ -291,6 +310,11 @@ function render() {
 }
 
 render();
+
+// 電波なし（機内モード）でも開けるように、中身をiPhoneに残す（sw.js・2026-12-23）
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 </script>
 </body>
 </html>
