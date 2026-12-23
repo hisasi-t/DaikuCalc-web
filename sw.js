@@ -21,6 +21,13 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
+    // 機内モードなど電波が無いと分かっているときは、通信せずに控えを出す
+    // （通信しようとすると、iPhoneが「機内モードをオフにするか…」のお知らせを出すため）
+    if (self.navigator.onLine === false) {
+      const hit = await cache.match(req, { ignoreSearch: true })
+        || (req.mode === 'navigate' && await cache.match('./index.html'));
+      if (hit) return hit;
+    }
     try {
       const res = await Promise.race([
         fetch(req),

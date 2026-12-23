@@ -284,7 +284,8 @@ function render() {
 render();
 
 // 電波なし（機内モード）でも開けるように、中身をiPhoneに残す（sw.js・2026-12-23）
-if ('serviceWorker' in navigator) {
+// 電波が無いときは登録し直さない（iPhoneの機内モードのお知らせを出さないため）
+if ('serviceWorker' in navigator && navigator.onLine !== false) {
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
